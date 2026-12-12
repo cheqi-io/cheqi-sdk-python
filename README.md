@@ -16,6 +16,8 @@ pip install cheqi-sdk
 
 Python 3.9 or newer is required.
 
+Version `2.2.0` embeds the matched seller in encrypted receipts and credit notes.
+
 Version `2.1.2` preserves exact monetary values as decimal strings, encrypts the
 same receipt snapshot that passed validation, and adds local credit-note download
 preparation with the original invoice reference for matching in the receiving wallet.
