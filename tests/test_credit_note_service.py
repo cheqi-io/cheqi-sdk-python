@@ -32,6 +32,7 @@ def test_issue_credit_note_uses_separate_envelope_and_preserves_payload() -> Non
         route_found=True,
         delivery_route_type="DIGITAL",
         match_id="match-1",
+        supplierParty={"companyName": "Seller"},
         recipients=[MatchedRecipient(id="device-1", public_key="public-key")],
     )
     encryption = MagicMock()
@@ -57,7 +58,9 @@ def test_issue_credit_note_uses_separate_envelope_and_preserves_payload() -> Non
     assert result.is_accepted
     assert result.parent_cheqi_receipt_id == "parent-1"
     plaintext = encryption.encrypt_credit_note_for_recipient.call_args.args[0]
+    assert "supplierParty" not in payload
     assert json.loads(plaintext) == {
+        "supplierParty": {"companyName": "Seller"},
         "documentNumber": "CN-1",
         "totalAmount": 4.25,
         "items": [{"productId": "SKU-1", "quantity": 0.5}],

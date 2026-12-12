@@ -18,6 +18,7 @@ from cheqi.models.generated.cheqi_receipt import CheqiReceipt
 from cheqi.models.generated.client_receipt_download_request import ClientReceiptDownloadRequest
 from cheqi.models.generated.client_receipt_download_response import ClientReceiptDownloadResponse
 from cheqi.models.generated.create_store_request import CreateStoreRequest
+from cheqi.models.generated.credit_note_payload import CreditNotePayload
 from cheqi.models.generated.encrypted_credit_note_envelope import EncryptedCreditNoteEnvelope
 from cheqi.models.generated.encrypted_receipt_delivery_response import EncryptedReceiptDeliveryResponse
 from cheqi.models.generated.encrypted_receipt_envelope import EncryptedReceiptEnvelope
@@ -34,9 +35,11 @@ from cheqi.models.generated.receipt_envelope import ReceiptEnvelope
 from cheqi.models.generated.receipt_envelope_document import ReceiptEnvelopeDocument
 from cheqi.models.generated.receipt_format import ReceiptFormat
 from cheqi.models.generated.receipt_submission_response import ReceiptSubmissionResponse
+from cheqi.models.generated.receipt_supplier_party import ReceiptSupplierParty
 from cheqi.models.generated.receiving_party import ReceivingParty
 from cheqi.models.generated.recipient_resolution_response import RecipientResolutionResponse
 from cheqi.models.generated.store_dto import StoreDTO
+from cheqi.models.generated.supplier_address import SupplierAddress
 from cheqi.models.generated.tax_category_code import TaxCategoryCode
 from cheqi.models.generated.webhook_receipt_envelope import WebhookReceiptEnvelope
 from cheqi.models.receipt import (
@@ -106,6 +109,9 @@ __all__ = [
     "ReceiptEnvelopeDocument",
     "ReceiptFormat",
     "ReceiptPayload",
+    "CreditNotePayload",
+    "ReceiptSupplierParty",
+    "SupplierAddress",
     "ReceiptResult",
     "ReceiptIssueState",
     "PreparedReceiptDownload",

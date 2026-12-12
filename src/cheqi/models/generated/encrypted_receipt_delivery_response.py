@@ -42,8 +42,11 @@ class EncryptedReceiptDeliveryResponse(BaseModel):
     expense_submission_id: Optional[StrictStr] = Field(default=None, alias="expenseSubmissionId")
     submitted_by_user_id: Optional[StrictStr] = Field(default=None, alias="submittedByUserId")
     supplier_party_id: Optional[StrictStr] = Field(default=None, alias="supplierPartyId")
+    supplier_party_name: Optional[StrictStr] = Field(default=None, alias="supplierPartyName")
     creation_date: Optional[datetime] = Field(default=None, alias="creationDate")
-    __properties: ClassVar[List[str]] = ["cheqiReceiptId", "parentCheqiReceiptId", "documentType", "encryptedEnvelope", "encryptedEnvelopeKey", "publicKey", "recipientKeyAlgorithm", "receiptGeneratorVersion", "envelopeVersion", "finalHash", "deliveryPurpose", "expenseSubmissionId", "submittedByUserId", "supplierPartyId", "creationDate"]
+    content_type: Optional[StrictStr] = Field(default=None, description="Direct deliveries use receipt-payload for ReceiptPayload and credit-note-payload for CreditNotePayload.", alias="contentType")
+    receipt_sharing_grant_id: Optional[StrictStr] = Field(default=None, alias="receiptSharingGrantId")
+    __properties: ClassVar[List[str]] = ["cheqiReceiptId", "parentCheqiReceiptId", "documentType", "encryptedEnvelope", "encryptedEnvelopeKey", "publicKey", "recipientKeyAlgorithm", "receiptGeneratorVersion", "envelopeVersion", "finalHash", "deliveryPurpose", "expenseSubmissionId", "submittedByUserId", "supplierPartyId", "supplierPartyName", "creationDate", "contentType", "receiptSharingGrantId"]
 
     @field_validator('delivery_purpose')
     def delivery_purpose_validate_enum(cls, value):
@@ -120,7 +123,10 @@ class EncryptedReceiptDeliveryResponse(BaseModel):
             "expenseSubmissionId": obj.get("expenseSubmissionId"),
             "submittedByUserId": obj.get("submittedByUserId"),
             "supplierPartyId": obj.get("supplierPartyId"),
-            "creationDate": obj.get("creationDate")
+            "supplierPartyName": obj.get("supplierPartyName"),
+            "creationDate": obj.get("creationDate"),
+            "contentType": obj.get("contentType"),
+            "receiptSharingGrantId": obj.get("receiptSharingGrantId")
         })
         return _obj
 

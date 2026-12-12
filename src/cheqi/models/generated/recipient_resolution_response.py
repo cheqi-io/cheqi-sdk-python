@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_
 from typing import Any, ClassVar, Dict, List, Optional
 from cheqi.models.generated.buyer_type import BuyerType
 from cheqi.models.generated.matched_recipient import MatchedRecipient
+from cheqi.models.generated.receipt_supplier_party import ReceiptSupplierParty
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -29,6 +30,7 @@ class RecipientResolutionResponse(BaseModel):
     """
     RecipientResolutionResponse
     """ # noqa: E501
+    supplier_party: Optional[ReceiptSupplierParty] = Field(default=None, alias="supplierParty")
     route_found: Optional[StrictBool] = Field(default=None, description="Indicates if Cheqi found a delivery route for the receipt", alias="routeFound")
     delivery_route_type: Optional[StrictStr] = Field(default=None, description="The selected receipt delivery route", alias="deliveryRouteType")
     match_id: Optional[StrictStr] = Field(default=None, description="The unique identifier for the matching process", alias="matchId")
@@ -36,7 +38,7 @@ class RecipientResolutionResponse(BaseModel):
     expires_at: Optional[datetime] = Field(default=None, description="The expiration time for the matching process", alias="expiresAt")
     buyer_country_code: Optional[StrictStr] = Field(default=None, description="The country code of the buyer", alias="buyerCountryCode")
     buyer_type: Optional[BuyerType] = Field(default=None, alias="buyerType")
-    __properties: ClassVar[List[str]] = ["routeFound", "deliveryRouteType", "matchId", "recipients", "expiresAt", "buyerCountryCode", "buyerType"]
+    __properties: ClassVar[List[str]] = ["supplierParty", "routeFound", "deliveryRouteType", "matchId", "recipients", "expiresAt", "buyerCountryCode", "buyerType"]
 
     @field_validator('delivery_route_type')
     def delivery_route_type_validate_enum(cls, value):
@@ -87,6 +89,9 @@ class RecipientResolutionResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of supplier_party
+        if self.supplier_party:
+            _dict['supplierParty'] = self.supplier_party.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in recipients (list)
         _items = []
         if self.recipients:
@@ -106,6 +111,7 @@ class RecipientResolutionResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "supplierParty": ReceiptSupplierParty.from_dict(obj["supplierParty"]) if obj.get("supplierParty") is not None else None,
             "routeFound": obj.get("routeFound"),
             "deliveryRouteType": obj.get("deliveryRouteType"),
             "matchId": obj.get("matchId"),

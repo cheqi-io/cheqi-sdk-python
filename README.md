@@ -5,7 +5,7 @@ credit notes. It also provides client-encrypted receipt downloads, receipt-envel
 integrity helpers, and store management.
 
 The SDK preserves Cheqi's zero-knowledge boundary: the issuer supplies definitive receipt values,
-which are encrypted locally for each owner device. The SDK does not calculate totals, enrich
+which are encrypted locally for each matched recipient. The SDK does not calculate totals, enrich
 payment data, fiscalize receipts, or submit plaintext receipt bodies to Cheqi on the digital route.
 
 ## Install
@@ -87,6 +87,8 @@ An existing synchronous `httpx.Client` can be injected with `http_client=`. The 
 injected client open; clients created by the SDK are closed by `sdk.close()` or the context manager.
 
 ## Issue a receipt
+
+For digital receipts and credit notes, the SDK embeds the seller returned by Cheqi in `supplierParty` before encrypting each wallet or Direct copy. The matched seller replaces any seller supplied by the caller. When rebuilding a receipt from a recovered match, the SDK uses that match’s seller. Download fallback needs no seller lookup.
 
 The generated classes are the canonical API contract. Handwritten receipt classes subclass that
 contract only to add Python-friendly `Decimal` handling and small convenience methods.
@@ -229,7 +231,7 @@ The [validation flow](docs/receipt-validation.mmd) precedes the existing issuanc
 
 The backend selects `DIGITAL`, `DOWNLOAD_FALLBACK`, or `EMAIL_FALLBACK`.
 
-- Digital receipts are independently encrypted for every matched device and submitted immediately.
+- Digital receipts are independently encrypted for every matched recipient and submitted immediately.
 - Download fallback is completed automatically when `IdentificationDetails.payment_type` is set.
 - Without local payment context, `download_envelope_required` asks the caller for a final generated
   `ReceiptEnvelope`.

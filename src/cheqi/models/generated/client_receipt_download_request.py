@@ -30,7 +30,8 @@ class ClientReceiptDownloadRequest(BaseModel):
     download_id: Annotated[str, Field(strict=True)] = Field(description="Client-generated download identifier: at least 16 CSPRNG bytes encoded as base64url without padding. Must be exactly the id embedded in the QR URL path. Resubmitting the same id with identical payload bytes is an idempotent replay.", alias="downloadId")
     ciphertext: StrictStr = Field(description="Base64-encoded AES-256-GCM blob framed as iv || ciphertext || tag (12-byte IV, 128-bit tag) of the receipt envelope, encrypted client-side with the key from the QR URL fragment. Cheqi never receives that key and cannot decrypt this payload.")
     template_hash: Optional[StrictStr] = Field(default=None, description="Optional locally computed template hash for audit and reconciliation.", alias="templateHash")
-    __properties: ClassVar[List[str]] = ["downloadId", "ciphertext", "templateHash"]
+    store_id: Optional[StrictStr] = Field(default=None, description="Issuing store owned by the selected company. Required for a selected-store permission.", alias="storeId")
+    __properties: ClassVar[List[str]] = ["downloadId", "ciphertext", "templateHash", "storeId"]
 
     @field_validator('download_id')
     def download_id_validate_regular_expression(cls, value):
@@ -97,7 +98,8 @@ class ClientReceiptDownloadRequest(BaseModel):
         _obj = cls.model_validate({
             "downloadId": obj.get("downloadId"),
             "ciphertext": obj.get("ciphertext"),
-            "templateHash": obj.get("templateHash")
+            "templateHash": obj.get("templateHash"),
+            "storeId": obj.get("storeId")
         })
         return _obj
 

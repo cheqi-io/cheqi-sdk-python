@@ -23,6 +23,7 @@ from typing import Any, ClassVar, Dict, List, Optional
 from cheqi.models.generated.match_state import MatchState
 from cheqi.models.generated.matched_recipient import MatchedRecipient
 from cheqi.models.generated.receipt_submission_response import ReceiptSubmissionResponse
+from cheqi.models.generated.receipt_supplier_party import ReceiptSupplierParty
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -37,7 +38,8 @@ class MatchStatusResponse(BaseModel):
     recipients: Optional[List[MatchedRecipient]] = None
     submission: Optional[ReceiptSubmissionResponse] = None
     retry_after_seconds: Optional[StrictInt] = Field(default=None, alias="retryAfterSeconds")
-    __properties: ClassVar[List[str]] = ["state", "matchId", "route", "expiresAt", "recipients", "submission", "retryAfterSeconds"]
+    supplier_party: Optional[ReceiptSupplierParty] = Field(default=None, alias="supplierParty")
+    __properties: ClassVar[List[str]] = ["state", "matchId", "route", "expiresAt", "recipients", "submission", "retryAfterSeconds", "supplierParty"]
 
     @field_validator('route')
     def route_validate_enum(cls, value):
@@ -98,6 +100,9 @@ class MatchStatusResponse(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of submission
         if self.submission:
             _dict['submission'] = self.submission.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of supplier_party
+        if self.supplier_party:
+            _dict['supplierParty'] = self.supplier_party.to_dict()
         return _dict
 
     @classmethod
@@ -116,7 +121,8 @@ class MatchStatusResponse(BaseModel):
             "expiresAt": obj.get("expiresAt"),
             "recipients": [MatchedRecipient.from_dict(_item) for _item in obj["recipients"]] if obj.get("recipients") is not None else None,
             "submission": ReceiptSubmissionResponse.from_dict(obj["submission"]) if obj.get("submission") is not None else None,
-            "retryAfterSeconds": obj.get("retryAfterSeconds")
+            "retryAfterSeconds": obj.get("retryAfterSeconds"),
+            "supplierParty": ReceiptSupplierParty.from_dict(obj["supplierParty"]) if obj.get("supplierParty") is not None else None
         })
         return _obj
 

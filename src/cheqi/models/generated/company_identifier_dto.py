@@ -31,9 +31,9 @@ class CompanyIdentifierDTO(BaseModel):
     id: Optional[StrictStr] = Field(default=None, description="Unique identifier of this company identifier entry")
     identifier_type: Optional[CompanyIdentifierType] = Field(default=None, alias="identifierType")
     registration_scheme: Optional[StrictStr] = Field(default=None, description="The local registration scheme or registry name. Use a known value or a custom string for unsupported registries.", alias="registrationScheme")
-    value: Optional[StrictStr] = Field(default=None, description="The actual identifier value")
+    value: Optional[StrictStr] = Field(default=None, description="Identifier value, 1–255 characters without control characters. KVK requires exactly 8 digits; Dutch VAT requires NL followed by 9 digits, B and 2 digits. VAT must have an issuing country prefix and passes national format checks for all EU countries and XI. VAT spaces are removed and letters upper-cased. These are format checks, not registry or checksum verification.")
     label: Optional[StrictStr] = Field(default=None, description="Human-readable display label for this identifier")
-    country_code: Optional[StrictStr] = Field(default=None, description="ISO 3166-1 alpha-2 country code", alias="countryCode")
+    country_code: Optional[StrictStr] = Field(default=None, description="Issuing country from the canonical receipt country list, normalized to upper case. VAT prefix must match this country (GR uses EL, MC uses FR, LI uses CH; GB also accepts XI for Northern Ireland). May differ from the company address country.", alias="countryCode")
     is_verified: Optional[StrictBool] = Field(default=None, description="Whether this identifier has been verified by Cheqi", alias="isVerified")
     verified_at: Optional[datetime] = Field(default=None, description="Timestamp when this identifier was verified", alias="verifiedAt")
     __properties: ClassVar[List[str]] = ["id", "identifierType", "registrationScheme", "value", "label", "countryCode", "isVerified", "verifiedAt"]

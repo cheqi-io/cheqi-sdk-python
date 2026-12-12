@@ -30,7 +30,7 @@ class ClientCredentialsTokenRequest(BaseModel):
     grant_type: Optional[StrictStr] = Field(default=None, description="OAuth grant type")
     client_id: Optional[StrictStr] = Field(default=None, description="Client application identifier")
     client_secret: Optional[StrictStr] = Field(default=None, description="Client application secret")
-    grant_id: Optional[StrictStr] = Field(default=None, description="Explicit Company Grant to use")
+    grant_id: Optional[StrictStr] = Field(default=None, description="Company permission for a company-bound token. Applications enabled for POS authentication by Cheqi may omit this field for a shared token with any subset of receipt:issue, company:read, store:read and store:manage.")
     __properties: ClassVar[List[str]] = ["scope", "grant_type", "client_id", "client_secret", "grant_id"]
 
     @field_validator('grant_type')

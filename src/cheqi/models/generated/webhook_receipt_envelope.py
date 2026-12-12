@@ -29,22 +29,26 @@ class WebhookReceiptEnvelope(BaseModel):
     Recipient-specific encrypted receipt or credit-note envelope delivered by webhook.
     """ # noqa: E501
     company_id: Optional[StrictStr] = Field(default=None, alias="companyId")
+    supplier_party_id: Optional[StrictStr] = Field(default=None, description="Cheqi identifier of the issuing company for a directly shared document.", alias="supplierPartyId")
+    supplier_party_name: Optional[StrictStr] = Field(default=None, description="Issuing company name at direct delivery.", alias="supplierPartyName")
     user_id: Optional[StrictStr] = Field(default=None, alias="userId")
     delivery_purpose: Optional[StrictStr] = Field(default=None, alias="deliveryPurpose")
     expense_submission_id: Optional[StrictStr] = Field(default=None, alias="expenseSubmissionId")
     submitted_by_user_id: Optional[StrictStr] = Field(default=None, alias="submittedByUserId")
     cheqi_receipt_id: Optional[StrictStr] = Field(default=None, alias="cheqiReceiptId")
+    parent_cheqi_receipt_id: Optional[StrictStr] = Field(default=None, alias="parentCheqiReceiptId")
     routing_identifier: Optional[RoutingIdentifier] = Field(default=None, alias="routingIdentifier")
     encrypted_envelope: Optional[StrictStr] = Field(default=None, alias="encryptedEnvelope")
     encrypted_envelope_key: Optional[StrictStr] = Field(default=None, alias="encryptedEnvelopeKey")
     public_key: Optional[StrictStr] = Field(default=None, alias="publicKey")
     recipient_key_algorithm: Optional[StrictStr] = Field(default=None, alias="recipientKeyAlgorithm")
+    content_type: Optional[StrictStr] = Field(default=None, description="For direct sharing, receipt-payload identifies merchant ReceiptPayload JSON and credit-note-payload identifies CreditNotePayload JSON.", alias="contentType")
     envelope_version: Optional[StrictInt] = Field(default=None, alias="envelopeVersion")
     receipt_generator_version: Optional[StrictStr] = Field(default=None, alias="receiptGeneratorVersion")
     final_hash: Optional[StrictStr] = Field(default=None, alias="finalHash")
     client_id: Optional[StrictStr] = Field(default=None, description="Public OAuth client ID of the client application that owns the webhook subscription.", alias="clientId")
     created_at: Optional[datetime] = None
-    __properties: ClassVar[List[str]] = ["companyId", "userId", "deliveryPurpose", "expenseSubmissionId", "submittedByUserId", "cheqiReceiptId", "routingIdentifier", "encryptedEnvelope", "encryptedEnvelopeKey", "publicKey", "recipientKeyAlgorithm", "envelopeVersion", "receiptGeneratorVersion", "finalHash", "clientId", "created_at"]
+    __properties: ClassVar[List[str]] = ["companyId", "supplierPartyId", "supplierPartyName", "userId", "deliveryPurpose", "expenseSubmissionId", "submittedByUserId", "cheqiReceiptId", "parentCheqiReceiptId", "routingIdentifier", "encryptedEnvelope", "encryptedEnvelopeKey", "publicKey", "recipientKeyAlgorithm", "contentType", "envelopeVersion", "receiptGeneratorVersion", "finalHash", "clientId", "created_at"]
 
     @field_validator('delivery_purpose')
     def delivery_purpose_validate_enum(cls, value):
@@ -116,16 +120,20 @@ class WebhookReceiptEnvelope(BaseModel):
 
         _obj = cls.model_validate({
             "companyId": obj.get("companyId"),
+            "supplierPartyId": obj.get("supplierPartyId"),
+            "supplierPartyName": obj.get("supplierPartyName"),
             "userId": obj.get("userId"),
             "deliveryPurpose": obj.get("deliveryPurpose"),
             "expenseSubmissionId": obj.get("expenseSubmissionId"),
             "submittedByUserId": obj.get("submittedByUserId"),
             "cheqiReceiptId": obj.get("cheqiReceiptId"),
+            "parentCheqiReceiptId": obj.get("parentCheqiReceiptId"),
             "routingIdentifier": RoutingIdentifier.from_dict(obj["routingIdentifier"]) if obj.get("routingIdentifier") is not None else None,
             "encryptedEnvelope": obj.get("encryptedEnvelope"),
             "encryptedEnvelopeKey": obj.get("encryptedEnvelopeKey"),
             "publicKey": obj.get("publicKey"),
             "recipientKeyAlgorithm": obj.get("recipientKeyAlgorithm"),
+            "contentType": obj.get("contentType"),
             "envelopeVersion": obj.get("envelopeVersion"),
             "receiptGeneratorVersion": obj.get("receiptGeneratorVersion"),
             "finalHash": obj.get("finalHash"),

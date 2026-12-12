@@ -29,14 +29,16 @@ from cheqi.models.generated.jurisdictional_data import JurisdictionalData
 from cheqi.models.generated.payment_details import PaymentDetails
 from cheqi.models.generated.period import Period
 from cheqi.models.generated.product import Product
+from cheqi.models.generated.receipt_supplier_party import ReceiptSupplierParty
 from cheqi.models.generated.tax import Tax
 from typing import Optional, Set
 from typing_extensions import Self
 
 class ReceiptPayload(BaseModel):
     """
-    Definitive merchant-supplied receipt values encrypted independently for each matched owner device. Cheqi never receives this object in plaintext. All monetary, tax, fiscalization, signature, sequence, and QR values must be provided by the issuer. Every new payload must satisfy the shared issuer validator, regardless of receiver formats; no financial values are inferred or repaired.
+    Definitive merchant-supplied receipt values encrypted independently for each recipient or for a download. Cheqi never receives this object in plaintext. All monetary, tax, fiscalization, signature, sequence, and QR values must be provided by the issuer. Every new payload must satisfy the shared issuer validator, regardless of receiver formats; no financial values are inferred or repaired.
     """ # noqa: E501
+    supplier_party: Optional[ReceiptSupplierParty] = Field(default=None, alias="supplierParty")
     document_number: StrictStr = Field(description="Issuer-assigned receipt number.", alias="documentNumber")
     identifiers: Optional[List[Identifier]] = Field(default=None, description="Additional issuer-supplied receipt references.")
     issue_date: datetime = Field(description="Date and time at which the issuer issued the receipt.", alias="issueDate")
@@ -58,7 +60,7 @@ class ReceiptPayload(BaseModel):
     barcodes: Optional[List[Barcode]] = Field(default=None, description="Issuer-supplied receipt-level barcodes or QR-code payloads.")
     payment_details: PaymentDetails = Field(alias="paymentDetails")
     jurisdictional_data: Optional[JurisdictionalData] = Field(default=None, alias="jurisdictionalData")
-    __properties: ClassVar[List[str]] = ["documentNumber", "identifiers", "issueDate", "currency", "receiptSubtotal", "totalBeforeTax", "totalTaxAmount", "totalAmount", "totalDiscountAmount", "totalChargeAmount", "taxesApplied", "products", "discounts", "charges", "taxes", "transactionDate", "purchaseDate", "period", "barcodes", "paymentDetails", "jurisdictionalData"]
+    __properties: ClassVar[List[str]] = ["supplierParty", "documentNumber", "identifiers", "issueDate", "currency", "receiptSubtotal", "totalBeforeTax", "totalTaxAmount", "totalAmount", "totalDiscountAmount", "totalChargeAmount", "taxesApplied", "products", "discounts", "charges", "taxes", "transactionDate", "purchaseDate", "period", "barcodes", "paymentDetails", "jurisdictionalData"]
 
     @field_validator('currency')
     def currency_validate_regular_expression(cls, value):
@@ -106,6 +108,9 @@ class ReceiptPayload(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of supplier_party
+        if self.supplier_party:
+            _dict['supplierParty'] = self.supplier_party.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in identifiers (list)
         _items = []
         if self.identifiers:
@@ -169,6 +174,7 @@ class ReceiptPayload(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "supplierParty": ReceiptSupplierParty.from_dict(obj["supplierParty"]) if obj.get("supplierParty") is not None else None,
             "documentNumber": obj.get("documentNumber"),
             "identifiers": [Identifier.from_dict(_item) for _item in obj["identifiers"]] if obj.get("identifiers") is not None else None,
             "issueDate": obj.get("issueDate"),

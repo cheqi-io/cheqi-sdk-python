@@ -20,13 +20,14 @@ from typing_extensions import Self
 
 class ReceiptFormat(str, Enum):
     """
-    Receipt output selection. Choose at most one invoice format: UBL_INVOICE (generic UBL 2.1, valid against the UBL 2.1-2.5 schemas) or UBL_INVOICE_2_1_EN16931_CORE_2017_V1 (EN 16931:2017 core invoice, UBL 2.1 binding).
+    CHEQI selects wallet-generated JSON. CHEQI_JSON_DIRECT selects the issuer payload for direct application delivery. Choose at most one invoice format: UBL_INVOICE (generic UBL 2.1, valid against the UBL 2.1-2.5 schemas) or UBL_INVOICE_2_1_EN16931_CORE_2017_V1 (EN 16931:2017 core invoice, UBL 2.1 binding).
     """
 
     """
     allowed enum values
     """
     CHEQI = 'CHEQI'
+    CHEQI_JSON_DIRECT = 'CHEQI_JSON_DIRECT'
     UBL_PURCHASE_RECEIPT = 'UBL_PURCHASE_RECEIPT'
     UBL_INVOICE = 'UBL_INVOICE'
     UBL_CREDIT_NOTE = 'UBL_CREDIT_NOTE'

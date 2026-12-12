@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from cheqi.models.generated.qr_fallback import QrFallback
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -30,7 +31,9 @@ class OAuthTokenExchangeResponse(BaseModel):
     token_type: Optional[StrictStr] = None
     expires_in: Optional[StrictInt] = None
     scope: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["access_token", "token_type", "expires_in", "scope"]
+    store_creation: Optional[StrictStr] = None
+    qr_fallback: Optional[QrFallback] = None
+    __properties: ClassVar[List[str]] = ["access_token", "token_type", "expires_in", "scope", "store_creation", "qr_fallback"]
 
     @field_validator('token_type')
     def token_type_validate_enum(cls, value):
@@ -40,6 +43,16 @@ class OAuthTokenExchangeResponse(BaseModel):
 
         if value not in set(['authorization_code', 'client_credentials', 'refresh_token', 'bearer', 'access_token']):
             raise ValueError("must be one of enum values ('authorization_code', 'client_credentials', 'refresh_token', 'bearer', 'access_token')")
+        return value
+
+    @field_validator('store_creation')
+    def store_creation_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['ALLOWED', 'APPROVAL_REQUIRED', 'UNAVAILABLE']):
+            raise ValueError("must be one of enum values ('ALLOWED', 'APPROVAL_REQUIRED', 'UNAVAILABLE')")
         return value
 
     model_config = ConfigDict(
@@ -81,6 +94,9 @@ class OAuthTokenExchangeResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of qr_fallback
+        if self.qr_fallback:
+            _dict['qr_fallback'] = self.qr_fallback.to_dict()
         return _dict
 
     @classmethod
@@ -96,7 +112,9 @@ class OAuthTokenExchangeResponse(BaseModel):
             "access_token": obj.get("access_token"),
             "token_type": obj.get("token_type"),
             "expires_in": obj.get("expires_in"),
-            "scope": obj.get("scope")
+            "scope": obj.get("scope"),
+            "store_creation": obj.get("store_creation"),
+            "qr_fallback": QrFallback.from_dict(obj["qr_fallback"]) if obj.get("qr_fallback") is not None else None
         })
         return _obj
 
