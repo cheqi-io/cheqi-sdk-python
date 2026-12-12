@@ -25,6 +25,7 @@ from cheqi.models.generated.recipient_resolution_response import RecipientResolu
 from cheqi.models.receipt import PreparedReceiptDownload
 from cheqi.services.download import DownloadService
 from cheqi.services.encryption import EncryptionService
+from cheqi.services.matched_document import with_supplier_party
 from cheqi.services.matching import MatchingService
 
 
@@ -96,7 +97,9 @@ class CreditNoteService:
         try:
             resolution = self._matching_service.match_customer(identification_details, options=options)
             self._validate_device_route(resolution)
-            plaintext_json = self._serialize_payload(credit_note_payload)
+            plaintext_json = with_supplier_party(
+                self._serialize_payload(credit_note_payload), resolution.supplier_party
+            )
             deliveries = [
                 self._encryption_service.encrypt_credit_note_for_recipient(
                     plaintext_json,

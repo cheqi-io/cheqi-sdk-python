@@ -100,6 +100,7 @@ def test_issue_receipt_encrypts_same_definitive_json_for_each_device() -> None:
             delivery_route_type="DIGITAL",
             match_id="match-1",
             recipients=recipients,
+            supplierParty={"companyName": "Seller"},
         )
     )
 
@@ -112,6 +113,7 @@ def test_issue_receipt_encrypts_same_definitive_json_for_each_device() -> None:
     assert result.is_accepted
     assert result.delivery_route_type is DeliveryRouteType.DIGITAL
     calls = encryption.encrypt_receipt_for_recipient.call_args_list
+    assert json.loads(calls[0].args[0])["supplierParty"]["companyName"] == "Seller"
     assert len(calls) == 2
     assert calls[0].args[0] == calls[1].args[0]
     assert json.loads(calls[0].args[0])["products"][0]["taxes"][0]["type"] == "VAT"
@@ -278,11 +280,14 @@ def test_resume_matched_regenerates_using_only_match_id_and_payload() -> None:
     service, api, encryption, _ = _digital_service()
     api.get_match.return_value = MatchStatusResponse(
         state=MatchState.MATCHED, route="DIGITAL", match_id="match-1",
+        supplierParty={"companyName": "Original seller"},
         recipients=[MatchedRecipient(id="device-1", public_key="key-1")],
     )
     result = service.resume_receipt("match-1", _payload())
     assert result.state is ReceiptIssueState.DIGITAL_SUBMITTED
     assert api.submit_encrypted_receipt.call_args.args[0].match_id == "match-1"
+    document = json.loads(encryption.encrypt_receipt_for_recipient.call_args.args[0])
+    assert document["supplierParty"]["companyName"] == "Original seller"
     assert "identificationDetails" not in encryption.encrypt_receipt_for_recipient.call_args.args[0]
     service._matching_service.match_customer.assert_not_called()
 

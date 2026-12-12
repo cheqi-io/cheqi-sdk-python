@@ -30,8 +30,8 @@ class CompanyCreationRequest(BaseModel):
     """
     Request payload for creating or provisioning a company.
     """ # noqa: E501
-    company_name: StrictStr = Field(description="Display name of the company", alias="companyName")
-    company_legal_name: StrictStr = Field(description="Legal registered name of the company", alias="companyLegalName")
+    company_name: StrictStr = Field(description="Display name of the company; trimmed, 1–255 characters without control characters", alias="companyName")
+    company_legal_name: StrictStr = Field(description="Legal registered name of the company; trimmed, 1–255 characters without control characters", alias="companyLegalName")
     address: AddressDTO
     company_email: StrictStr = Field(description="Primary company email address", alias="companyEmail")
     phone_number: Optional[StrictStr] = Field(default=None, description="Primary company phone number", alias="phoneNumber")

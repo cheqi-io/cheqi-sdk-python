@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from cheqi.models.generated.company_grant_metadata_response import CompanyGrantMetadataResponse
 from typing import Optional, Set
@@ -28,7 +28,12 @@ class CompanyAuthorizationResponse(BaseModel):
     CompanyAuthorizationResponse
     """ # noqa: E501
     grants: Optional[List[CompanyGrantMetadataResponse]] = None
-    __properties: ClassVar[List[str]] = ["grants"]
+    access_token: Optional[StrictStr] = Field(default=None, description="Delegated access token for an approved personal receipt grant.")
+    token_type: Optional[StrictStr] = None
+    expires_in: Optional[StrictInt] = None
+    refresh_token: Optional[StrictStr] = None
+    receipt_sharing_grant_id: Optional[StrictStr] = None
+    __properties: ClassVar[List[str]] = ["grants", "access_token", "token_type", "expires_in", "refresh_token", "receipt_sharing_grant_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,7 +93,12 @@ class CompanyAuthorizationResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "grants": [CompanyGrantMetadataResponse.from_dict(_item) for _item in obj["grants"]] if obj.get("grants") is not None else None
+            "grants": [CompanyGrantMetadataResponse.from_dict(_item) for _item in obj["grants"]] if obj.get("grants") is not None else None,
+            "access_token": obj.get("access_token"),
+            "token_type": obj.get("token_type"),
+            "expires_in": obj.get("expires_in"),
+            "refresh_token": obj.get("refresh_token"),
+            "receipt_sharing_grant_id": obj.get("receipt_sharing_grant_id")
         })
         return _obj
 

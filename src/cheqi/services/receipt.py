@@ -27,6 +27,7 @@ from cheqi.models.receipt import DeliveryRouteType, PreparedReceiptDownload, Rec
 from cheqi.models.validation import InvoiceValidationReport
 from cheqi.services.download import DownloadService
 from cheqi.services.encryption import EncryptionService
+from cheqi.services.matched_document import with_supplier_party
 from cheqi.services.matching import MatchingService
 from cheqi.services.verification import VerificationService
 from cheqi.validation import ReceiptPayloadValidator
@@ -146,6 +147,7 @@ class ReceiptService:
         self._validate_match_id(match.match_id)
         if not match.recipients:
             self._validation_error("Match must contain owner devices")
+        payload_json = with_supplier_party(payload_json, match.supplier_party)
         return EncryptedReceiptEnvelope(
             match_id=match.match_id, store_id=str(store_id) if store_id else None,
             device_deliveries=[

@@ -29,6 +29,7 @@ class RoutingIdentifierType(str, Enum):
     PAYMENT_ACCOUNT = 'PAYMENT_ACCOUNT'
     CARD = 'CARD'
     EMAIL = 'EMAIL'
+    RECEIPT_SHARING_GRANT = 'RECEIPT_SHARING_GRANT'
     CASH = 'CASH'
 
     @classmethod
