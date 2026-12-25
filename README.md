@@ -16,6 +16,8 @@ pip install cheqi-sdk
 
 Python 3.9 or newer is required.
 
+Version `2.3.0` sends unpaid invoices to buyers who approved you and confirms their payment.
+
 Version `2.2.0` embeds the matched seller in encrypted receipts and credit notes.
 
 Version `2.1.2` preserves exact monetary values as decimal strings, encrypts the
@@ -180,6 +182,36 @@ result = sdk.receipt_service.issue_receipt(
 
 All monetary, tax, payment, barcode, and jurisdictional values remain caller-supplied. For example,
 `Product.add_tax(...)` only appends the supplied tax; it does not calculate it.
+
+## Send an unpaid invoice
+
+An unpaid invoice is a normal receipt with an amount still due. The buyer approves you once through Cheqi OAuth with the `invoice:send` scope. Exchanging the authorization code returns `invoice_grant_id`. Store it and use it, without other identifiers, for every invoice to that buyer.
+
+```python
+invoice = sdk.receipt_service.issue_receipt(
+    IdentificationDetails(invoice_grant_id=invoice_grant_id), receipt_payload
+)
+```
+
+Set these payment details:
+
+- `paid_amount` and `amount_due`: what was paid and what is still due.
+- `payment_means_code` `58` (SEPA transfer) or `30` (bank transfer), with your IBAN in `account_identifier`.
+- `due_date`, and `payment_terms` for extra conditions.
+- `payment_url`: an optional HTTPS payment link. Buyers see it alongside your IBAN.
+
+Issuance fails with a customer-not-found error if the buyer withdrew approval or has no wallet or app that can receive invoices.
+
+When you have received the full payment, confirm it so the buyer sees the invoice as paid. Do not send a second receipt. Both calls are safe to repeat.
+
+```python
+from datetime import date
+
+sdk.invoice_service.confirm_payment(invoice.cheqi_receipt_id, date(2027, 1, 28))
+
+# After a reversal or a mistake:
+sdk.invoice_service.withdraw_payment(invoice.cheqi_receipt_id)
+```
 
 ## Receipt validation
 

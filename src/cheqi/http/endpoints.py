@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 
 class Endpoints:
     """Cheqi API endpoint paths."""
@@ -13,6 +15,10 @@ class Endpoints:
     ENCRYPTED_CREDIT_NOTE = "/credit-note/encrypted"
     EMAIL_RECEIPT = "/receipt/email"
     RECEIPT_DESTINATIONS = "/company/receipt-destinations"
+
+    @staticmethod
+    def invoice_payment(cheqi_receipt_id: str) -> str:
+        return f"/invoices/{quote(cheqi_receipt_id, safe='')}/payment"
 
     @staticmethod
     def company_invite_employees(company_id: str) -> str:

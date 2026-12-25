@@ -24,11 +24,11 @@ from typing_extensions import Self
 
 class EncryptedReceiptPayload(BaseModel):
     """
-    One encrypted definitive receipt payload addressed to an owner device.
+    One encrypted definitive payload addressed to a matched recipient.
     """ # noqa: E501
-    device_recipient_id: StrictStr = Field(description="Temporary device recipient ID returned by the recipient-resolution endpoint.", alias="deviceRecipientId")
-    encrypted_content: StrictStr = Field(description="Base64-encoded AES-256-GCM ciphertext for this device. After decryption, the plaintext JSON must conform to the ReceiptPayload schema shown under Receipt Management. Cheqi never receives or decrypts that plaintext.", alias="encryptedContent")
-    encrypted_aes_key: StrictStr = Field(description="Base64-encoded AES content key encrypted with this device's public key.", alias="encryptedAesKey")
+    device_recipient_id: StrictStr = Field(description="Temporary recipient ID returned by the recipient-resolution endpoint.", alias="deviceRecipientId")
+    encrypted_content: StrictStr = Field(description="Base64-encoded AES-256-GCM ciphertext for this recipient. After decryption, the plaintext JSON must conform to the ReceiptPayload schema shown under Receipt Management. Cheqi never receives or decrypts that plaintext.", alias="encryptedContent")
+    encrypted_aes_key: StrictStr = Field(description="Base64-encoded AES content key encrypted with this recipient's public key.", alias="encryptedAesKey")
     __properties: ClassVar[List[str]] = ["deviceRecipientId", "encryptedContent", "encryptedAesKey"]
 
     model_config = ConfigDict(

@@ -20,6 +20,7 @@ from cheqi.models.generated.cheqi_receipt import CheqiReceipt
 from cheqi.models.generated.client_credentials_token_request import ClientCredentialsTokenRequest
 from cheqi.models.generated.client_receipt_download_request import ClientReceiptDownloadRequest
 from cheqi.models.generated.client_receipt_download_response import ClientReceiptDownloadResponse
+from cheqi.models.generated.confirm_invoice_payment_request import ConfirmInvoicePaymentRequest
 from cheqi.models.generated.create_store_request import CreateStoreRequest
 from cheqi.models.generated.destination_response import DestinationResponse
 from cheqi.models.generated.email_receipt_request import EmailReceiptRequest
@@ -41,7 +42,7 @@ from cheqi.models.generated.webhook_receipt_envelope import WebhookReceiptEnvelo
 
 logger = logging.getLogger("cheqi.http")
 
-_USER_AGENT = "CheqiSDK-Python/2.2.0"
+_USER_AGENT = "CheqiSDK-Python/2.3.0"
 
 
 def _model_dict(model: BaseModel) -> dict[str, Any]:
@@ -90,6 +91,15 @@ class CheqiApiClient(Protocol):
         receipt: CheqiReceipt,
         *,
         options: Optional[RequestOptions] = None,
+    ) -> None: ...
+
+    def confirm_invoice_payment(
+        self, cheqi_receipt_id: str, request: ConfirmInvoicePaymentRequest, *,
+        options: Optional[RequestOptions] = None,
+    ) -> None: ...
+
+    def withdraw_invoice_payment(
+        self, cheqi_receipt_id: str, *, options: Optional[RequestOptions] = None,
     ) -> None: ...
 
     def create_store(
@@ -395,6 +405,24 @@ class DefaultCheqiApiClient:
     ) -> None:
         request = EmailReceiptRequest(customer_email=customer_email, cheqi_receipt=receipt)
         self._post(Endpoints.EMAIL_RECEIPT, _model_dict(request), "sendReceiptViaEmail", options)
+
+    @staticmethod
+    def _invoice_payment_path(cheqi_receipt_id: str) -> str:
+        if not cheqi_receipt_id or not cheqi_receipt_id.strip():
+            raise CheqiApiError("cheqi_receipt_id is required", ErrorCodes.INVALID_REQUEST, 400)
+        return Endpoints.invoice_payment(cheqi_receipt_id)
+
+    def confirm_invoice_payment(
+        self, cheqi_receipt_id: str, request: ConfirmInvoicePaymentRequest, *,
+        options: Optional[RequestOptions] = None,
+    ) -> None:
+        self._put(self._invoice_payment_path(cheqi_receipt_id), _model_dict(request),
+                  "confirmInvoicePayment", options)
+
+    def withdraw_invoice_payment(
+        self, cheqi_receipt_id: str, *, options: Optional[RequestOptions] = None,
+    ) -> None:
+        self._delete(self._invoice_payment_path(cheqi_receipt_id), "withdrawInvoicePayment", options)
 
     def create_store(
         self,

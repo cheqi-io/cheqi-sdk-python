@@ -19,7 +19,6 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from cheqi.models.generated.receipt_format import ReceiptFormat
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,12 +26,11 @@ class MatchedRecipient(BaseModel):
     """
     MatchedRecipient
     """ # noqa: E501
-    optional: Optional[StrictBool] = Field(default=None, description="True when the issuer may omit this encrypted copy. Every matched device still requires a copy.")
+    optional: Optional[StrictBool] = Field(default=None, description="True when the issuer may omit this encrypted copy. Supply one copy for every other recipient.")
     id: Optional[StrictStr] = Field(default=None, description="Temporary opaque recipient identifier for this match session.")
     public_key: Optional[StrictStr] = Field(default=None, description="Public key for encrypting receipts for this recipient.", alias="publicKey")
     key_algorithm: Optional[StrictStr] = Field(default=None, description="Algorithm used for the public key (e.g., \"RSA\", \"RSA_2048\").", alias="keyAlgorithm")
-    accepted_formats: Optional[List[ReceiptFormat]] = Field(default=None, description="Receipt formats this recipient accepts (e.g., CHEQI, UBL_PURCHASE_RECEIPT).", alias="acceptedFormats")
-    __properties: ClassVar[List[str]] = ["optional", "id", "publicKey", "keyAlgorithm", "acceptedFormats"]
+    __properties: ClassVar[List[str]] = ["optional", "id", "publicKey", "keyAlgorithm"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,8 +86,7 @@ class MatchedRecipient(BaseModel):
             "optional": obj.get("optional"),
             "id": obj.get("id"),
             "publicKey": obj.get("publicKey"),
-            "keyAlgorithm": obj.get("keyAlgorithm"),
-            "acceptedFormats": obj.get("acceptedFormats")
+            "keyAlgorithm": obj.get("keyAlgorithm")
         })
         return _obj
 

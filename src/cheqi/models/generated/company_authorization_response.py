@@ -28,12 +28,13 @@ class CompanyAuthorizationResponse(BaseModel):
     CompanyAuthorizationResponse
     """ # noqa: E501
     grants: Optional[List[CompanyGrantMetadataResponse]] = None
-    access_token: Optional[StrictStr] = Field(default=None, description="Delegated access token for an approved personal receipt grant.")
+    access_token: Optional[StrictStr] = Field(default=None, description="Delegated access token for approved personal receipt or invoice access.")
     token_type: Optional[StrictStr] = None
     expires_in: Optional[StrictInt] = None
     refresh_token: Optional[StrictStr] = None
     receipt_sharing_grant_id: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["grants", "access_token", "token_type", "expires_in", "refresh_token", "receipt_sharing_grant_id"]
+    invoice_grant_id: Optional[StrictStr] = Field(default=None, description="Reusable buyer routing reference for the authorized invoice issuer.")
+    __properties: ClassVar[List[str]] = ["grants", "access_token", "token_type", "expires_in", "refresh_token", "receipt_sharing_grant_id", "invoice_grant_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -98,7 +99,8 @@ class CompanyAuthorizationResponse(BaseModel):
             "token_type": obj.get("token_type"),
             "expires_in": obj.get("expires_in"),
             "refresh_token": obj.get("refresh_token"),
-            "receipt_sharing_grant_id": obj.get("receipt_sharing_grant_id")
+            "receipt_sharing_grant_id": obj.get("receipt_sharing_grant_id"),
+            "invoice_grant_id": obj.get("invoice_grant_id")
         })
         return _obj
 
