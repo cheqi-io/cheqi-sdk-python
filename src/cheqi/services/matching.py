@@ -28,14 +28,15 @@ class MatchingService:
         """Match a customer using the provided identification details.
 
         A customer locator may be supplied through a pairing code, card details,
-        payment account details, email, or Cheqi receipt ID. A payment type by
+        payment account details, email, or Cheqi receipt ID. To send an unpaid
+        invoice, supply only the buyer's invoice grant ID. A payment type by
         itself is also valid and represents the anonymous download-fallback case.
         """
         if not self._has_valid_identifiers(identification_details):
             raise ValueError(
                 "IdentificationDetails must contain a customer identifier or payment type "
                 "(card details, payment account details, email, pairing code, Cheqi receipt ID, "
-                "or payment type for anonymous fallback)"
+                "invoice grant ID, or payment type for anonymous fallback)"
             )
 
         self._log_available_identifiers(identification_details)
@@ -68,6 +69,7 @@ class MatchingService:
             or self._has_email(details)
             or self._has_pairing_code(details)
             or self._has_cheqi_receipt_id(details)
+            or self._has_invoice_grant(details)
             or details.payment_type is not None
         )
 
@@ -91,6 +93,9 @@ class MatchingService:
     def _has_cheqi_receipt_id(self, details: IdentificationDetails) -> bool:
         return bool(details.cheqi_receipt_id and details.cheqi_receipt_id.strip())
 
+    def _has_invoice_grant(self, details: IdentificationDetails) -> bool:
+        return bool(details.invoice_grant_id and details.invoice_grant_id.strip())
+
     def _log_available_identifiers(self, details: IdentificationDetails) -> None:
         ids = []
         if self._has_card_details(details):
@@ -103,6 +108,8 @@ class MatchingService:
             ids.append("CheqiReceiptId")
         if self._has_pairing_code(details):
             ids.append("PairingCode")
+        if self._has_invoice_grant(details):
+            ids.append("InvoiceGrant")
         if details.payment_type is not None:
             ids.append("PaymentType")
         logger.debug("Available identifiers: %s", ", ".join(ids))

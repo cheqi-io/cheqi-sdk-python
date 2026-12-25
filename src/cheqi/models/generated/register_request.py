@@ -33,7 +33,8 @@ class RegisterRequest(BaseModel):
     key_algorithm: StrictStr = Field(alias="keyAlgorithm")
     accepts_employee_submissions: Optional[StrictBool] = Field(default=None, alias="acceptsEmployeeSubmissions")
     format_preferences: Optional[Annotated[List[ReceiptFormat], Field(min_length=1, max_length=2147483647)]] = Field(default=None, alias="formatPreferences")
-    __properties: ClassVar[List[str]] = ["name", "publicKey", "keyAlgorithm", "acceptsEmployeeSubmissions", "formatPreferences"]
+    accepts_source_deliveries: Optional[StrictBool] = Field(default=None, description="Advertise support for encrypted supplier sources and buyer profiles. Requires separate company admin approval before activation. Omit to keep the current setting.", alias="acceptsSourceDeliveries")
+    __properties: ClassVar[List[str]] = ["name", "publicKey", "keyAlgorithm", "acceptsEmployeeSubmissions", "formatPreferences", "acceptsSourceDeliveries"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -90,7 +91,8 @@ class RegisterRequest(BaseModel):
             "publicKey": obj.get("publicKey"),
             "keyAlgorithm": obj.get("keyAlgorithm"),
             "acceptsEmployeeSubmissions": obj.get("acceptsEmployeeSubmissions"),
-            "formatPreferences": obj.get("formatPreferences")
+            "formatPreferences": obj.get("formatPreferences"),
+            "acceptsSourceDeliveries": obj.get("acceptsSourceDeliveries")
         })
         return _obj
 

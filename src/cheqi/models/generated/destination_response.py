@@ -34,7 +34,8 @@ class DestinationResponse(BaseModel):
     active: Optional[StrictBool] = None
     accepts_employee_submissions: Optional[StrictBool] = Field(default=None, alias="acceptsEmployeeSubmissions")
     format_preferences: Optional[List[ReceiptFormat]] = Field(default=None, alias="formatPreferences")
-    __properties: ClassVar[List[str]] = ["id", "name", "publicKey", "keyAlgorithm", "active", "acceptsEmployeeSubmissions", "formatPreferences"]
+    accepts_source_deliveries: Optional[StrictBool] = Field(default=None, alias="acceptsSourceDeliveries")
+    __properties: ClassVar[List[str]] = ["id", "name", "publicKey", "keyAlgorithm", "active", "acceptsEmployeeSubmissions", "formatPreferences", "acceptsSourceDeliveries"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -93,7 +94,8 @@ class DestinationResponse(BaseModel):
             "keyAlgorithm": obj.get("keyAlgorithm"),
             "active": obj.get("active"),
             "acceptsEmployeeSubmissions": obj.get("acceptsEmployeeSubmissions"),
-            "formatPreferences": obj.get("formatPreferences")
+            "formatPreferences": obj.get("formatPreferences"),
+            "acceptsSourceDeliveries": obj.get("acceptsSourceDeliveries")
         })
         return _obj
 

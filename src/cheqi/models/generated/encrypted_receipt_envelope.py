@@ -25,12 +25,12 @@ from typing_extensions import Self
 
 class EncryptedReceiptEnvelope(BaseModel):
     """
-    Encrypted definitive receipt payloads submitted for on-device formatting.
+    Encrypted definitive receipt payloads submitted for recipient-side formatting.
     """ # noqa: E501
     match_id: StrictStr = Field(description="Device-processing match ID returned by POST /recipient/resolve.", alias="matchId")
     child_company_id: Optional[StrictStr] = Field(default=None, description="Deprecated compatibility field. It may only equal the company in the authentication context and no longer grants parent-to-child issuance.", alias="childCompanyId")
     store_id: Optional[StrictStr] = Field(default=None, description="Optional store/location issuing the receipt. It must be owned by the company in the authentication context, which remains the legal receipt issuer.", alias="storeId")
-    device_deliveries: List[EncryptedReceiptPayload] = Field(description="One independently encrypted copy per matched device. Application recipients marked optional may be omitted. A sharing-only submission requires at least one eligible copy.", alias="deviceDeliveries")
+    device_deliveries: List[EncryptedReceiptPayload] = Field(description="One independently encrypted copy per matched recipient. Application recipients marked optional may be omitted. A sharing-only submission requires at least one eligible copy.", alias="deviceDeliveries")
     __properties: ClassVar[List[str]] = ["matchId", "childCompanyId", "storeId", "deviceDeliveries"]
 
     model_config = ConfigDict(

@@ -28,11 +28,11 @@ class PaymentDetails(BaseModel):
     """
     Definitive issuer-supplied payment information encrypted as part of the ReceiptPayload. Cheqi never receives this object in plaintext.
     """ # noqa: E501
-    payment_means_code: Optional[StrictStr] = Field(default=None, description="Issuer-supplied payment means code, such as 10 for cash, 48 for card, or 49 for direct debit.", alias="paymentMeansCode")
+    payment_means_code: Optional[StrictStr] = Field(default=None, description="Issuer-supplied payment means code, such as 10 for cash, 30 for bank transfer, 48 for card, 49 for direct debit or 58 for SEPA transfer.", alias="paymentMeansCode")
     description: Optional[StrictStr] = Field(default=None, description="Issuer-supplied display description for the payment method.")
     card_provider: Optional[StrictStr] = Field(default=None, description="Card scheme or provider when applicable.", alias="cardProvider")
     card_last_four: Optional[StrictStr] = Field(default=None, description="Last four card digits when the issuer is permitted to include them.", alias="cardLastFour")
-    account_identifier: Optional[StrictStr] = Field(default=None, description="Payment-account identifier when applicable.", alias="accountIdentifier")
+    account_identifier: Optional[StrictStr] = Field(default=None, description="Payment-account identifier when applicable. For an unpaid invoice with code 30 or 58, supply the IBAN you want to be paid on. You can add paymentUrl as well.", alias="accountIdentifier")
     account_identifier_type: Optional[StrictStr] = Field(default=None, description="Type of the payment-account identifier when applicable.", alias="accountIdentifierType")
     merchant_id: Optional[StrictStr] = Field(default=None, description="Merchant identifier assigned by the card acquirer or payment processor.", alias="merchantId")
     payment_terminal_id: Optional[StrictStr] = Field(default=None, description="Terminal identifier assigned by the card acquirer or payment processor.", alias="paymentTerminalId")
@@ -42,7 +42,8 @@ class PaymentDetails(BaseModel):
     due_date: Optional[date] = Field(default=None, description="Date by which a remaining amountDue must be paid (YYYY-MM-DD). When amountDue is positive, supply dueDate or paymentTerms.", alias="dueDate")
     payment_terms: Optional[StrictStr] = Field(default=None, description="Free-text payment terms for a remaining amountDue.", alias="paymentTerms")
     payment_methods: Optional[List[PaymentMethod]] = Field(default=None, description="Split payment only: every payment method used, each with the amount paid with it. Their amounts must add up to paidAmount. When present, leave the single-method fields (paymentMeansCode, card and account fields) empty; a receipt paid with one method uses those fields instead of this list.", alias="paymentMethods")
-    __properties: ClassVar[List[str]] = ["paymentMeansCode", "description", "cardProvider", "cardLastFour", "accountIdentifier", "accountIdentifierType", "merchantId", "paymentTerminalId", "paidAmount", "amountDue", "roundingAmount", "dueDate", "paymentTerms", "paymentMethods"]
+    payment_url: Optional[StrictStr] = Field(default=None, description="Optional issuer-supplied HTTPS checkout URL for this invoice, in addition to the account to be paid on.", alias="paymentUrl")
+    __properties: ClassVar[List[str]] = ["paymentMeansCode", "description", "cardProvider", "cardLastFour", "accountIdentifier", "accountIdentifierType", "merchantId", "paymentTerminalId", "paidAmount", "amountDue", "roundingAmount", "dueDate", "paymentTerms", "paymentMethods", "paymentUrl"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -115,7 +116,8 @@ class PaymentDetails(BaseModel):
             "roundingAmount": obj.get("roundingAmount"),
             "dueDate": obj.get("dueDate"),
             "paymentTerms": obj.get("paymentTerms"),
-            "paymentMethods": [PaymentMethod.from_dict(_item) for _item in obj["paymentMethods"]] if obj.get("paymentMethods") is not None else None
+            "paymentMethods": [PaymentMethod.from_dict(_item) for _item in obj["paymentMethods"]] if obj.get("paymentMethods") is not None else None,
+            "paymentUrl": obj.get("paymentUrl")
         })
         return _obj
 
