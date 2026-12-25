@@ -27,7 +27,7 @@ from cheqi.models.generated.store_dto import StoreDTO
 from typing import Optional, Set
 from typing_extensions import Self
 
-class SourceInboxDelivery(BaseModel):
+class OriginalReceiptDelivery(BaseModel):
     """
     One supplier payload and an independently encrypted buyer profile for a company destination. Decrypt each object locally. The supplier party snapshot is a fallback for older payloads.
     """ # noqa: E501
@@ -68,7 +68,7 @@ class SourceInboxDelivery(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of SourceInboxDelivery from a JSON string"""
+        """Create an instance of OriginalReceiptDelivery from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -102,7 +102,7 @@ class SourceInboxDelivery(BaseModel):
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of SourceInboxDelivery from a dict"""
+        """Create an instance of OriginalReceiptDelivery from a dict"""
         if obj is None:
             return None
 

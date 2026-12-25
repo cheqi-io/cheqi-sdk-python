@@ -98,6 +98,8 @@ paths:
           type: string
           format: uuid
       responses:
+        "400":
+          description: Invalid OAuth2 parameters
         "302":
           description: Redirect to the authorization page
           headers:
@@ -107,8 +109,6 @@ paths:
               schema:
                 type: string
                 format: uri
-        "400":
-          description: Invalid OAuth2 parameters
       security: []
   /oauth2/authorization-code/exchange:
     post:
@@ -126,14 +126,14 @@ paths:
               $ref: "#/components/schemas/AuthorizationCodeExchangeRequest"
         required: true
       responses:
-        "401":
-          description: Invalid client credentials
+        "200":
+          description: Authorization code exchanged successfully
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/CompanyAuthorizationResponse"
-        "200":
-          description: Authorization code exchanged successfully
+        "401":
+          description: Invalid client credentials
           content:
             '*/*':
               schema:
@@ -162,14 +162,14 @@ paths:
           type: string
           format: uuid
       responses:
-        "200":
-          description: Grant details retrieved successfully
+        "404":
+          description: Grant not found
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/OAuthGrantDetailsResponse"
-        "404":
-          description: Grant not found
+        "200":
+          description: Grant details retrieved successfully
           content:
             '*/*':
               schema:
@@ -524,12 +524,6 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/WebhookResponse"
-        "200":
-          description: Webhook subscription created successfully
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/WebhookResponse"
         "409":
           description: Duplicate webhook subscription already exists
           content:
@@ -540,6 +534,12 @@ paths:
           description: Insufficient permissions for one or more requested event types
           content:
             '*/*':
+              schema:
+                $ref: "#/components/schemas/WebhookResponse"
+        "200":
+          description: Webhook subscription created successfully
+          content:
+            application/json:
               schema:
                 $ref: "#/components/schemas/WebhookResponse"
       security:
@@ -701,12 +701,6 @@ paths:
               $ref: "#/components/schemas/IdentificationDetails"
         required: true
       responses:
-        "200":
-          description: Recipient successfully resolved and matched
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/RecipientResolutionResponse"
         "404":
           description: No recipient found matching the provided identification details
           content:
@@ -715,6 +709,12 @@ paths:
                 $ref: "#/components/schemas/RecipientResolutionResponse"
         "403":
           description: Insufficient permissions - requires receipt:issue scope
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RecipientResolutionResponse"
+        "200":
+          description: Recipient successfully resolved and matched
           content:
             '*/*':
               schema:
@@ -837,6 +837,12 @@ paths:
               $ref: "#/components/schemas/EncryptedReceiptEnvelope"
         required: true
       responses:
+        "403":
+          description: Insufficient permissions
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReceiptSubmissionResponse"
         "422":
           description: "No digital copy was accepted. DOWNLOAD_FALLBACK requests a\
             \ client-encrypted download. When routeFound is false, use the issuer’\
@@ -845,8 +851,8 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/RecipientResolutionResponse"
-        "403":
-          description: Insufficient permissions
+        "400":
+          description: Invalid encrypted generation request
           content:
             '*/*':
               schema:
@@ -865,12 +871,6 @@ paths:
                 oneOf:
                 - $ref: "#/components/schemas/ReceiptSubmissionResponse"
                 - $ref: "#/components/schemas/MatchStatusResponse"
-        "400":
-          description: Invalid encrypted generation request
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ReceiptSubmissionResponse"
         "404":
           description: Match absent or belongs to another requester
           content:
@@ -955,6 +955,12 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ClientReceiptDownloadResponse"
+        "201":
+          description: Encrypted receipt stored
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ClientReceiptDownloadResponse"
         "200":
           description: Idempotent replay of an identical earlier upload
           content:
@@ -963,12 +969,6 @@ paths:
                 $ref: "#/components/schemas/ClientReceiptDownloadResponse"
         "403":
           description: Insufficient permissions - requires receipt:issue scope
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ClientReceiptDownloadResponse"
-        "201":
-          description: Encrypted receipt stored
           content:
             '*/*':
               schema:
@@ -1042,6 +1042,12 @@ paths:
               $ref: "#/components/schemas/EncryptedCreditNoteEnvelope"
         required: true
       responses:
+        "400":
+          description: Invalid encrypted credit note data
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ReceiptSubmissionResponse"
         "422":
           description: "No digital copy was accepted. DOWNLOAD_FALLBACK requests a\
             \ client-encrypted download. When routeFound is false, use the issuer’\
@@ -1050,20 +1056,14 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/RecipientResolutionResponse"
-        "400":
-          description: Invalid encrypted credit note data
+        "403":
+          description: Insufficient permissions - requires receipt:issue scope
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ReceiptSubmissionResponse"
         "202":
           description: Encrypted credit-note generation job accepted
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ReceiptSubmissionResponse"
-        "403":
-          description: Insufficient permissions - requires receipt:issue scope
           content:
             '*/*':
               schema:
@@ -1097,12 +1097,6 @@ paths:
               $ref: "#/components/schemas/CreateChildCompanyRequest"
         required: true
       responses:
-        "400":
-          description: Invalid company details or company identifier format
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiError"
         "403":
           description: User is not authorized to create child companies for this parent
           content:
@@ -1115,6 +1109,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CompanyResponse"
+        "400":
+          description: Invalid company details or company identifier format
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "201":
           description: Child company created successfully
           content:
@@ -1397,16 +1397,16 @@ paths:
               $ref: "#/components/schemas/UpdateSubscriptionRequest"
         required: true
       responses:
-        "200":
-          description: Notification URL updated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/WebhookDTO"
         "403":
           description: Insufficient permissions for the subscription's event type
           content:
             '*/*':
+              schema:
+                $ref: "#/components/schemas/WebhookDTO"
+        "200":
+          description: Notification URL updated
+          content:
+            application/json:
               schema:
                 $ref: "#/components/schemas/WebhookDTO"
         "400":
@@ -1571,14 +1571,14 @@ paths:
           type: string
           format: uuid
       responses:
-        "200":
-          description: Match status
+        "404":
+          description: Match absent or belongs to another requester
           content:
             '*/*':
               schema:
                 $ref: "#/components/schemas/MatchStatusResponse"
-        "404":
-          description: Match absent or belongs to another requester
+        "200":
+          description: Match status
           content:
             '*/*':
               schema:
@@ -1650,7 +1650,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: "#/components/schemas/SourceInboxPage"
+                $ref: "#/components/schemas/OriginalReceiptDeliveryPage"
       x-accessible-for: Client Application
   /receipt/document-capabilities:
     get:
@@ -1693,8 +1693,8 @@ paths:
           type: string
           format: uuid
       responses:
-        "403":
-          description: Company profile access denied
+        "401":
+          description: Missing or invalid credentials
         "400":
           description: Shared token requires one valid Cheqi-Company-Id header
         "200":
@@ -1703,8 +1703,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OAuthGrantCompanyResponse"
-        "401":
-          description: Missing or invalid credentials
+        "403":
+          description: Company profile access denied
       security:
       - cheqi_oauth:
         - company:read
@@ -1845,7 +1845,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/SourceInboxPage"
+                $ref: "#/components/schemas/OriginalReceiptDeliveryPage"
       x-accessible-for: Company
   /company/receipt-destinations/{id}/receipts/queue:
     get:
@@ -3889,13 +3889,13 @@ components:
         creationDate:
           type: string
           format: date-time
-        receiptSharingGrantId:
-          type: string
-          format: uuid
         contentType:
           type: string
           description: Direct deliveries use receipt-payload for ReceiptPayload and
             credit-note-payload for CreditNotePayload.
+        receiptSharingGrantId:
+          type: string
+          format: uuid
       description: Encrypted receipt or credit-note delivery envelope returned to
         an authorized recipient.
     EncryptedDeliveryData:
@@ -3905,17 +3905,7 @@ components:
           type: string
         wrappedKey:
           type: string
-    ReceiptSourceEnvelope:
-      type: object
-      properties:
-        encryptedReceiptData:
-          $ref: "#/components/schemas/EncryptedDeliveryData"
-        encryptedCustomerData:
-          $ref: "#/components/schemas/EncryptedDeliveryData"
-      description: "The original issuer payload and independently sealed buyer profile.\
-        \ For a correction with null encryptedCustomerData, use the authorized parent's\
-        \ profile."
-    SourceInboxDelivery:
+    OriginalReceiptDelivery:
       type: object
       properties:
         deliveryId:
@@ -3965,18 +3955,28 @@ components:
       description: One supplier payload and an independently encrypted buyer profile
         for a company destination. Decrypt each object locally. The supplier party
         snapshot is a fallback for older payloads.
-    SourceInboxPage:
+    OriginalReceiptDeliveryPage:
       type: object
       properties:
         deliveries:
           type: array
           items:
-            $ref: "#/components/schemas/SourceInboxDelivery"
+            $ref: "#/components/schemas/OriginalReceiptDelivery"
         nextCursor:
           type: string
           description: Pass as after to continue this scan. Restart without after
             when polling again.
           format: uuid
+    ReceiptSourceEnvelope:
+      type: object
+      properties:
+        encryptedReceiptData:
+          $ref: "#/components/schemas/EncryptedDeliveryData"
+        encryptedCustomerData:
+          $ref: "#/components/schemas/EncryptedDeliveryData"
+      description: "The original issuer payload and independently sealed buyer profile.\
+        \ For a correction with null encryptedCustomerData, use the authorized parent's\
+        \ profile."
     OAuthGrantCompanyResponse:
       type: object
       properties:
@@ -4024,13 +4024,10 @@ components:
     PageWebhookCompanyInvitationAccepted:
       type: object
       properties:
-        totalPages:
-          type: integer
-          format: int32
         totalElements:
           type: integer
           format: int64
-        numberOfElements:
+        totalPages:
           type: integer
           format: int32
         pageable:
@@ -4041,6 +4038,9 @@ components:
           type: boolean
         last:
           type: boolean
+        numberOfElements:
+          type: integer
+          format: int32
         size:
           type: integer
           format: int32
@@ -4056,8 +4056,6 @@ components:
     PageableObject:
       type: object
       properties:
-        unpaged:
-          type: boolean
         paged:
           type: boolean
         pageNumber:
@@ -4068,15 +4066,17 @@ components:
           format: int32
         sort:
           $ref: "#/components/schemas/SortObject"
+        unpaged:
+          type: boolean
         offset:
           type: integer
           format: int64
     SortObject:
       type: object
       properties:
-        unsorted:
-          type: boolean
         sorted:
+          type: boolean
+        unsorted:
           type: boolean
         empty:
           type: boolean

@@ -29,18 +29,18 @@ class PageWebhookCompanyInvitationAccepted(BaseModel):
     """
     PageWebhookCompanyInvitationAccepted
     """ # noqa: E501
-    total_pages: Optional[StrictInt] = Field(default=None, alias="totalPages")
     total_elements: Optional[StrictInt] = Field(default=None, alias="totalElements")
-    number_of_elements: Optional[StrictInt] = Field(default=None, alias="numberOfElements")
+    total_pages: Optional[StrictInt] = Field(default=None, alias="totalPages")
     pageable: Optional[PageableObject] = None
     sort: Optional[SortObject] = None
     first: Optional[StrictBool] = None
     last: Optional[StrictBool] = None
+    number_of_elements: Optional[StrictInt] = Field(default=None, alias="numberOfElements")
     size: Optional[StrictInt] = None
     content: Optional[List[WebhookCompanyInvitationAccepted]] = None
     number: Optional[StrictInt] = None
     empty: Optional[StrictBool] = None
-    __properties: ClassVar[List[str]] = ["totalPages", "totalElements", "numberOfElements", "pageable", "sort", "first", "last", "size", "content", "number", "empty"]
+    __properties: ClassVar[List[str]] = ["totalElements", "totalPages", "pageable", "sort", "first", "last", "numberOfElements", "size", "content", "number", "empty"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -106,13 +106,13 @@ class PageWebhookCompanyInvitationAccepted(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "totalPages": obj.get("totalPages"),
             "totalElements": obj.get("totalElements"),
-            "numberOfElements": obj.get("numberOfElements"),
+            "totalPages": obj.get("totalPages"),
             "pageable": PageableObject.from_dict(obj["pageable"]) if obj.get("pageable") is not None else None,
             "sort": SortObject.from_dict(obj["sort"]) if obj.get("sort") is not None else None,
             "first": obj.get("first"),
             "last": obj.get("last"),
+            "numberOfElements": obj.get("numberOfElements"),
             "size": obj.get("size"),
             "content": [WebhookCompanyInvitationAccepted.from_dict(_item) for _item in obj["content"]] if obj.get("content") is not None else None,
             "number": obj.get("number"),

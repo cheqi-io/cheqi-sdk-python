@@ -19,15 +19,15 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from cheqi.models.generated.source_inbox_delivery import SourceInboxDelivery
+from cheqi.models.generated.original_receipt_delivery import OriginalReceiptDelivery
 from typing import Optional, Set
 from typing_extensions import Self
 
-class SourceInboxPage(BaseModel):
+class OriginalReceiptDeliveryPage(BaseModel):
     """
-    SourceInboxPage
+    OriginalReceiptDeliveryPage
     """ # noqa: E501
-    deliveries: Optional[List[SourceInboxDelivery]] = None
+    deliveries: Optional[List[OriginalReceiptDelivery]] = None
     next_cursor: Optional[StrictStr] = Field(default=None, description="Pass as after to continue this scan. Restart without after when polling again.", alias="nextCursor")
     __properties: ClassVar[List[str]] = ["deliveries", "nextCursor"]
 
@@ -49,7 +49,7 @@ class SourceInboxPage(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of SourceInboxPage from a JSON string"""
+        """Create an instance of OriginalReceiptDeliveryPage from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -81,7 +81,7 @@ class SourceInboxPage(BaseModel):
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of SourceInboxPage from a dict"""
+        """Create an instance of OriginalReceiptDeliveryPage from a dict"""
         if obj is None:
             return None
 
@@ -89,7 +89,7 @@ class SourceInboxPage(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "deliveries": [SourceInboxDelivery.from_dict(_item) for _item in obj["deliveries"]] if obj.get("deliveries") is not None else None,
+            "deliveries": [OriginalReceiptDelivery.from_dict(_item) for _item in obj["deliveries"]] if obj.get("deliveries") is not None else None,
             "nextCursor": obj.get("nextCursor")
         })
         return _obj

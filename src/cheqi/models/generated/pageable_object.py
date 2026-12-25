@@ -27,13 +27,13 @@ class PageableObject(BaseModel):
     """
     PageableObject
     """ # noqa: E501
-    unpaged: Optional[StrictBool] = None
     paged: Optional[StrictBool] = None
     page_number: Optional[StrictInt] = Field(default=None, alias="pageNumber")
     page_size: Optional[StrictInt] = Field(default=None, alias="pageSize")
     sort: Optional[SortObject] = None
+    unpaged: Optional[StrictBool] = None
     offset: Optional[StrictInt] = None
-    __properties: ClassVar[List[str]] = ["unpaged", "paged", "pageNumber", "pageSize", "sort", "offset"]
+    __properties: ClassVar[List[str]] = ["paged", "pageNumber", "pageSize", "sort", "unpaged", "offset"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -89,11 +89,11 @@ class PageableObject(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "unpaged": obj.get("unpaged"),
             "paged": obj.get("paged"),
             "pageNumber": obj.get("pageNumber"),
             "pageSize": obj.get("pageSize"),
             "sort": SortObject.from_dict(obj["sort"]) if obj.get("sort") is not None else None,
+            "unpaged": obj.get("unpaged"),
             "offset": obj.get("offset")
         })
         return _obj
